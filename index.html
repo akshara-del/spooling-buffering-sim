@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spooling and Buffering Visualization | G16 Team Catalyst</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><small>G16 | Team Catalyst</small><h1>Spooling and Buffering Visualization</h1></header>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="cg">Start here</button>
+<button role="tab" aria-selected="false" data-t="sp">Printer spooling</button>
+<button role="tab" aria-selected="false" data-t="bf">Buffering</button>
+</nav>
+<main>
+
+<section id="sp">
+<div class="card hint"><b>What you see here:</b> three users share one printer. Send jobs, press Run, and watch the queue and the printer. Then untick "Spooling ON" and send jobs again to see the difference.</div>
+<div class="card"><h2>Users</h2>
+<div class="users" id="users"></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="rand">Add 5 random jobs</button></div></div>
+<div class="grid"><div>
+<div class="flow">
+<div class="card"><h2>Print queue (spool on disk)</h2><div class="queue" id="queue"></div></div>
+<div class="card"><h2>Printer</h2><div class="printer" id="printer"></div></div>
+</div>
+<div class="card tray"><h2>Output tray (finished jobs)</h2><div id="tray" class="queue" style="min-height:40px"></div></div>
+</div><div>
+<div class="card"><h2>Controls</h2>
+<div class="row"><button class="btn main" id="run">Run</button><button class="btn" id="step">Step (1 page)</button><button class="btn" id="reset">Reset</button></div>
+<label>Printer speed: <span id="rv">1.5</span> pages/sec<input type="range" id="rate" min="0.5" max="4" step="0.5" value="1.5"></label>
+<label><input type="checkbox" id="spool" checked> Spooling ON (untick to see what happens without it)</label>
+<label>Queue order <select id="sched"><option value="fcfs">First come, first served</option><option value="sjf">Shortest job first</option></select></label>
+<div class="row" style="margin-top:10px"><button class="btn" id="jam">Make paper jam</button></div></div>
+<div class="card"><h2>Statistics</h2><div class="stats" id="stats"></div></div>
+<div class="card"><h2>Event log</h2><div class="log" id="log" aria-live="polite"></div></div>
+</div></div>
+</section>
+
+<section id="bf">
+<div class="grid"><div>
+<div class="card"><h2>Bounded buffer between producer and consumer</h2>
+<div class="bufwrap">
+<div class="actor p"><b>Producer</b><div>fast</div><div class="s" id="ps"></div></div>
+<div><div class="slots" id="slots"></div>
+<div class="meter"><i id="meter"></i></div>
+<div style="text-align:center;color:var(--mute);font-size:13px;margin-top:4px" id="fill"></div></div>
+<div class="actor c"><b>Consumer</b><div>slow</div><div class="s" id="cs"></div></div>
+</div></div>
+<div class="card"><h2>What to notice</h2>
+<p style="margin:0;color:var(--mute)">The producer is faster, so the buffer fills up. When every slot is full the producer must wait. When the buffer is empty the consumer must wait. Within those limits, both run on their own and neither has to match the other's speed. Pointers: <b style="color:var(--blue)">IN</b> is where the next item goes, <b style="color:var(--amber)">OUT</b> is the next item to leave.</p></div>
+</div><div>
+<div class="card"><h2>Controls</h2>
+<div class="row"><button class="btn main" id="brun">Run</button><button class="btn" id="bstep">Step</button><button class="btn" id="breset">Reset</button></div>
+<label>Buffer size: <span id="bsv">6</span> slots<input type="range" id="bsize" min="3" max="10" value="6"></label>
+<label>Producer speed: <span id="bpv">3</span> items/sec<input type="range" id="bp" min="0.5" max="6" step="0.5" value="3"></label>
+<label>Consumer speed: <span id="bcv">1</span> items/sec<input type="range" id="bc" min="0.5" max="6" step="0.5" value="1"></label></div>
+<div class="card"><h2>Statistics</h2><div class="stats" id="bstats"></div></div>
+</div></div>
+</section>
+
+<section id="cg" class="on">
+<div class="card"><h2>Why does this matter?</h2>
+<p>A computer is very fast. A printer is very slow. If the computer waited for the printer every time, everything would freeze while a page prints.</p>
+<p>Operating systems solve this with two ideas: <b>spooling</b> and <b>buffering</b>. This site lets you play with both.</p></div>
+<div class="card"><h2>The two ideas in plain words</h2>
+<p><b>Spooling</b> is a waiting line for jobs. Think of a restaurant: waiters drop order slips on the kitchen window and go back to serving. The chef cooks one order at a time. The slips on the window are the spool.</p>
+<p><b>Buffering</b> is a small waiting area for data. Think of a water tank between a fast pump and a slow tap. The pump keeps filling the tank, the tap keeps draining it, and neither has to match the other's speed.</p></div>
+<div class="card"><h2>How to use this site</h2>
+<ol><li>Open <b>Printer spooling</b>, click Send job for different users, then press Run.</li>
+<li>Untick Spooling ON and send jobs again. Users now get blocked.</li>
+<li>Press Make paper jam. Printing stops, but the queue keeps growing.</li>
+<li>Switch the queue order to Shortest job first and compare the average wait.</li>
+<li>Open <b>Buffering</b>, press Run, and watch the buffer fill and empty.</li></ol></div>
+<div class="card"><h2>Spooling vs buffering</h2>
+<table>
+<tr><th></th><th>Spooling</th><th>Buffering</th></tr>
+<tr><th>What it is</th><td>Jobs are saved on disk in a queue and sent to a device one at a time.</td><td>Data is held briefly in a memory area while it moves between two parts.</td></tr>
+<tr><th>Where data waits</th><td>Disk (spool directory)</td><td>Main memory (RAM)</td></tr>
+<tr><th>How much</th><td>Whole jobs, often many</td><td>Small blocks or items, limited size</td></tr>
+<tr><th>Main goal</th><td>Share a device that cannot run many jobs at once, so users do not wait for it</td><td>Smooth out the speed difference between a producer and a consumer</td></tr>
+<tr><th>Example</th><td>Print queue, many users, one printer</td><td>Keyboard buffer, video streaming buffer</td></tr>
+<tr><th>Overlap</th><td>Lets the CPU and users keep working while the printer is busy</td><td>Lets a fast side run ahead of a slow side for a while</td></tr>
+</table></div>
+<div class="card"><h2>How the queue helps</h2>
+<p style="margin:0;color:var(--mute)">A printer is far slower than a CPU. With spooling, a user hands the job to the spooler in an instant and goes back to work. The printer then takes jobs from the queue in first come, first served order. Buffering works the same way at a smaller scale: the buffer lets the fast side and the slow side work independently instead of waiting on each other for every item.</p></div>
+</section>
+</main>
+<footer>Team Catalyst (G16) | Operating Systems simulation</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
